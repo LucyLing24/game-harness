@@ -24,7 +24,7 @@
 │                                                                      │
 │         │ JSONL / stdio                                              │
 │         ↓                                                            │
-│  Judge daemon (Python 3.14 · unchanged from OpenClaw era)           │
+│  Judge daemon (Python 3.11+)                                        │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -32,10 +32,9 @@
 - Development: 2 (vite dev server + DSH runtime, plus its Judge daemon child)
 - Production (Electron): 3 (Electron main + DSH runtime + Judge daemon)
 
-Down from 3–4 in the OpenClaw era. The old `apps/bridge` Node process
-disappeared; its logic moved into the DSH web-transport plugin
-(HTTP+WS server, event projection, command translation) and the plan
-executor plugin (DAG walking, retry/review, replan cap).
+`apps/dsh-runtime` (a DSH profile hosting our plugins) owns the WS
+server, event projection, command translation, and DAG walking — no
+separate bridge process.
 
 ## Web / server contract
 
@@ -124,9 +123,9 @@ the plugin's fiber (dispose on unload). Auto-restart on crash after
 `restartDelayMs` (default 1s).
 
 Env fallbacks:
-- `JUDGE_API_KEY` > `KIMI_API_KEY` > `OPENCLAW_API_KEY` (legacy)
-- `JUDGE_BASE_URL` > `KIMI_BASE_URL` > `OPENCLAW_BASE_URL`
-- `JUDGE_MODEL` > `OPENCLAW_MODEL`
+- `JUDGE_API_KEY` > `KIMI_API_KEY`
+- `JUDGE_BASE_URL` > `KIMI_BASE_URL`
+- `JUDGE_MODEL` (default `kimi-k2.6`)
 
 ## Bridge?
 

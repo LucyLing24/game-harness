@@ -60,10 +60,6 @@ Open <http://localhost:5173>.
 | `WEB_FETCH_ALLOWLIST`    | (empty = any public host)                              | Comma-separated hostname allowlist for `web_fetch` |
 | `HARNESS_WORKSPACE`      | `<repo>/.data/workspace`                               | Where sub-agents' `workspace_write` files land |
 
-`OPENCLAW_API_KEY` / `OPENCLAW_BASE_URL` / `OPENCLAW_MODEL` are still
-read as *legacy fallbacks* — a dev migrating from the old bridge can
-leave `.env` untouched and everything keeps working.
-
 ## Doctor (rebuilding this later)
 
 There is no `pnpm doctor` any more — the check surface is:

@@ -290,9 +290,6 @@ describe('buildEnv', () => {
     'JUDGE_API_KEY',
     'JUDGE_BASE_URL',
     'JUDGE_MODEL',
-    'OPENCLAW_API_KEY',
-    'OPENCLAW_BASE_URL',
-    'OPENCLAW_MODEL',
     'KIMI_API_KEY',
     'KIMI_BASE_URL',
   ];
@@ -310,30 +307,16 @@ describe('buildEnv', () => {
     }
   });
 
-  it('caller-supplied JUDGE_* wins over legacy fallbacks', () => {
-    process.env.OPENCLAW_API_KEY = 'openclaw';
+  it('caller-supplied JUDGE_* wins over KIMI_* fallback', () => {
+    process.env.KIMI_API_KEY = 'kimi';
     const env = buildEnv({ JUDGE_API_KEY: 'explicit' });
     expect(env.JUDGE_API_KEY).toBe('explicit');
   });
-  it('falls back to OPENCLAW_* when JUDGE_* missing', () => {
-    process.env.OPENCLAW_API_KEY = 'legacy';
-    process.env.OPENCLAW_BASE_URL = 'https://legacy';
-    process.env.OPENCLAW_MODEL = 'kimi-k2.6';
-    const env = buildEnv(undefined);
-    expect(env.JUDGE_API_KEY).toBe('legacy');
-    expect(env.JUDGE_BASE_URL).toBe('https://legacy');
-    expect(env.JUDGE_MODEL).toBe('kimi-k2.6');
-  });
-  it('KIMI_* fallback fills only what OPENCLAW_* did not', () => {
+  it('KIMI_* fills JUDGE_API_KEY / JUDGE_BASE_URL when unset', () => {
     process.env.KIMI_API_KEY = 'kimi-key';
-    process.env.OPENCLAW_API_KEY = 'openclaw-key';
-    const env = buildEnv(undefined);
-    // OPENCLAW wins over KIMI (order in code: OPENCLAW first, KIMI last).
-    expect(env.JUDGE_API_KEY).toBe('openclaw-key');
-  });
-  it('KIMI_* is used when OPENCLAW_* is unset', () => {
     process.env.KIMI_BASE_URL = 'https://kimi';
     const env = buildEnv(undefined);
+    expect(env.JUDGE_API_KEY).toBe('kimi-key');
     expect(env.JUDGE_BASE_URL).toBe('https://kimi');
   });
 });

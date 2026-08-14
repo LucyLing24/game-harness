@@ -4,8 +4,8 @@
 # `@deepseek-ai/dsh-base`'s default plugin set. Load order matters:
 # services must be published before dependents inject them.
 #
-# Environment expected (see apps/bridge/.env.example → moved here):
-#   KIMI_API_KEY (or OPENCLAW_API_KEY as legacy fallback)
+# Environment expected (see apps/dsh-runtime/.env.example):
+#   KIMI_API_KEY
 #   KIMI_BASE_URL (defaults to public gateway)
 #   JUDGE_PYTHON  (defaults to ../../judge-agent/.venv/bin/python)
 #   HARNESS_WORKSPACE (defaults to ../../.data/workspace)
@@ -37,7 +37,7 @@
   config:
     provider: kimi
     baseURL: !!js >-
-      process.env.KIMI_BASE_URL ?? process.env.OPENCLAW_BASE_URL ??
+      process.env.KIMI_BASE_URL ??
       'https://apicz.boyuerichdata.com/v1'
     apiKeyEnv: KIMI_API_KEY
 

@@ -12,8 +12,8 @@
  * caller's decision to retry.
  *
  * Environment forwarding: JUDGE_API_KEY / JUDGE_BASE_URL / JUDGE_MODEL
- * flow to the child. Legacy OPENCLAW_* env vars are copied over as a
- * fallback so an existing .env keeps working during migration.
+ * flow to the child; when unset, KIMI_API_KEY / KIMI_BASE_URL fill in
+ * so a runtime that only configures the LLM adapter still boots.
  *
  * @module @game-harness/dsh-plugin-judge-external
  */
@@ -117,25 +117,12 @@ export default apply;
 // ─── Env plumbing ─────────────────────────────────────────────────
 // Judge daemon needs JUDGE_API_KEY / JUDGE_BASE_URL / JUDGE_MODEL. We
 // forward whatever the caller provides via cordis.yml config first,
-// then fill any missing key from the OPENCLAW_* legacy env vars so
-// existing .env files keep working during migration.
+// then fall back to the KIMI_* pair when a deployment sets only those.
 
 export function buildEnv(
   extra: Record<string, string> | undefined,
 ): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, ...(extra ?? {}) };
-  // Legacy fallbacks (Phase 11 removes these once old apps/bridge/.env
-  // is migrated).
-  if (!env.JUDGE_API_KEY && env.OPENCLAW_API_KEY) {
-    env.JUDGE_API_KEY = env.OPENCLAW_API_KEY;
-  }
-  if (!env.JUDGE_BASE_URL && env.OPENCLAW_BASE_URL) {
-    env.JUDGE_BASE_URL = env.OPENCLAW_BASE_URL;
-  }
-  if (!env.JUDGE_MODEL && env.OPENCLAW_MODEL) {
-    env.JUDGE_MODEL = env.OPENCLAW_MODEL;
-  }
-  // Also honour KIMI_* if that's what the deployment sets (post-Phase 9).
   if (!env.JUDGE_API_KEY && env.KIMI_API_KEY) env.JUDGE_API_KEY = env.KIMI_API_KEY;
   if (!env.JUDGE_BASE_URL && env.KIMI_BASE_URL) env.JUDGE_BASE_URL = env.KIMI_BASE_URL;
   return env;

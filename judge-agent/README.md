@@ -34,7 +34,7 @@ python -m venv .venv
 .\scripts\configure_env.ps1
 ```
 
-默认接口为 `https://api.deepseek.com`，默认模型为 `deepseek-v4-pro`。如果冒烟测试返回模型不存在，两个方案统一改为 OpenClaw 当前使用的 `deepseek-v4-flash`。
+默认接口为 `https://apicz.boyuerichdata.com/v1`，默认模型为 `kimi-k2.6`。如果冒烟测试返回模型不存在，改为对方网关当前提供的模型 id。
 
 ## 模型基准测试
 

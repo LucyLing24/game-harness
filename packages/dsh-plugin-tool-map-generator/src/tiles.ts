@@ -5,10 +5,6 @@
 // nodes bias toward later phases. Owner-affinity records which persona
 // each tile's art was drawn for — the solver prefers matching but will
 // substitute when necessary.
-//
-// The catalog is the union of what we shipped with the OpenClaw-era
-// plan agent's SOUL.md. It is authoritative here and reads exactly the
-// same 20 ids.
 
 import type { TileId } from '@game-harness/shared';
 

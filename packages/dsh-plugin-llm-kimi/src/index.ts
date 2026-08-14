@@ -44,8 +44,7 @@ export interface Config {
   baseURL?: string;
   /**
    * Name of the environment variable holding the bearer token.
-   * Defaults to `KIMI_API_KEY`. If unset we also try `OPENCLAW_API_KEY`
-   * for backward compatibility with the old bridge's config.
+   * Defaults to `KIMI_API_KEY`.
    */
   apiKeyEnv?: string;
   /**
@@ -92,7 +91,6 @@ export function resolveConfig(config: Config = {}): {
   const baseURL =
     config.baseURL ??
     process.env.KIMI_BASE_URL ??
-    process.env.OPENCLAW_BASE_URL ??
     'https://apicz.boyuerichdata.com/v1';
   const apiKeyEnv = config.apiKeyEnv ?? 'KIMI_API_KEY';
   const models = config.models ?? DEFAULT_MODELS;
@@ -118,18 +116,12 @@ export function resolveConfig(config: Config = {}): {
 }
 
 /**
- * Resolve the bearer token. Priority: `<apiKeyEnv>` (per plugin config)
- * → `OPENCLAW_API_KEY` (legacy fallback so the current .env still works)
- * → throw.
+ * Resolve the bearer token from the configured env var.
  */
 export function resolveApiKey(apiKeyEnv: string): string {
   const primary = process.env[apiKeyEnv];
   if (primary && primary.length > 0) return primary;
-  const legacy = process.env.OPENCLAW_API_KEY;
-  if (legacy && legacy.length > 0) return legacy;
-  throw new Error(
-    `MISSING_CREDENTIAL: neither ${apiKeyEnv} nor OPENCLAW_API_KEY is set`,
-  );
+  throw new Error(`MISSING_CREDENTIAL: ${apiKeyEnv} is not set`);
 }
 
 // ─── Plugin entry ─────────────────────────────────────────────────

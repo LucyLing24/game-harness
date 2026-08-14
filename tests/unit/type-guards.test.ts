@@ -24,8 +24,8 @@ describe('shared type guards', () => {
     });
 
     it('rejects unknown or malformed shapes (including retired edge/task events)', () => {
-      // These three were shipped by the OpenClaw-era bridge and have
-      // no emitter in the DSH runtime — the type guard must not admit
+      // These three were shipped by an earlier bridge and have no
+      // emitter in the DSH runtime — the type guard must not admit
       // them any more.
       expect(isServerEvent({ type: 'edge.added', edge: {} })).toBe(false);
       expect(isServerEvent({ type: 'edge.removed', edgeId: 'e1' })).toBe(false);

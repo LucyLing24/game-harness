@@ -60,12 +60,12 @@
       "workflow": "literature_research"
     },
     "metadata": {
-      "source": "openclaw"
+      "source": "harness"
     },
     "progress_threshold": 0.6
   },
   "metadata": {
-    "caller": "openclaw",
+    "caller": "harness",
     "environment": "development"
   }
 }

@@ -4,12 +4,7 @@ import { resolveConfig, resolveApiKey } from '../src/index';
 // Snapshot + restore env vars so tests don't leak. Vitest reruns share
 // one Node process, so any test that mutates process.env owes cleanup.
 
-const envKeys = [
-  'KIMI_API_KEY',
-  'KIMI_BASE_URL',
-  'OPENCLAW_API_KEY',
-  'OPENCLAW_BASE_URL',
-];
+const envKeys = ['KIMI_API_KEY', 'KIMI_BASE_URL'];
 let saved: Record<string, string | undefined> = {};
 
 beforeEach(() => {
@@ -46,15 +41,8 @@ describe('resolveConfig', () => {
     expect(r.apiKeyEnv).toBe('CORP_KEY');
   });
 
-  it('falls back to OPENCLAW_BASE_URL when KIMI_BASE_URL is unset', () => {
-    process.env.OPENCLAW_BASE_URL = 'https://legacy.example/v1';
-    const r = resolveConfig({});
-    expect(r.baseURL).toBe('https://legacy.example/v1');
-  });
-
-  it('prefers KIMI_BASE_URL over OPENCLAW_BASE_URL', () => {
+  it('reads KIMI_BASE_URL from env when config omits it', () => {
     process.env.KIMI_BASE_URL = 'https://kimi.example/v1';
-    process.env.OPENCLAW_BASE_URL = 'https://legacy.example/v1';
     const r = resolveConfig({});
     expect(r.baseURL).toBe('https://kimi.example/v1');
   });
@@ -96,18 +84,7 @@ describe('resolveApiKey', () => {
     expect(resolveApiKey('KIMI_API_KEY')).toBe('primary-key');
   });
 
-  it('falls back to OPENCLAW_API_KEY when the primary is unset', () => {
-    process.env.OPENCLAW_API_KEY = 'legacy-key';
-    expect(resolveApiKey('KIMI_API_KEY')).toBe('legacy-key');
-  });
-
-  it('prefers primary over legacy when both are set', () => {
-    process.env.KIMI_API_KEY = 'primary';
-    process.env.OPENCLAW_API_KEY = 'legacy';
-    expect(resolveApiKey('KIMI_API_KEY')).toBe('primary');
-  });
-
-  it('throws MISSING_CREDENTIAL when nothing is set', () => {
+  it('throws MISSING_CREDENTIAL when the env var is unset', () => {
     expect(() => resolveApiKey('KIMI_API_KEY')).toThrow(/MISSING_CREDENTIAL/);
   });
 
@@ -118,8 +95,7 @@ describe('resolveApiKey', () => {
 
   it('treats empty string as absent', () => {
     process.env.KIMI_API_KEY = '';
-    process.env.OPENCLAW_API_KEY = 'legacy';
-    expect(resolveApiKey('KIMI_API_KEY')).toBe('legacy');
+    expect(() => resolveApiKey('KIMI_API_KEY')).toThrow(/MISSING_CREDENTIAL/);
   });
 });
 
