@@ -106,22 +106,6 @@ Eight sub-agents ship out-of-box. Add / remove / edit under
 Add a new persona: create the directory, write `persona.md` (system
 prompt) and `manifest.yml`, restart `pnpm dev`. No code change.
 
-## LLM configuration
-
-The `llm-kimi` plugin ships a `DeepSeekAdapter`-based provider that
-speaks the OpenAI-compatible chat/completions dialect. It defaults to:
-
-- provider name: `kimi`
-- model: `kimi-k2.6`
-- base URL: `https://apicz.boyuerichdata.com/v1`
-
-Override any of these via env (`KIMI_BASE_URL`) or per-agent config in
-`apps/dsh-runtime/cordis.yml`. Only `KIMI_API_KEY` is required.
-
-The judge daemon inherits `KIMI_API_KEY` / `KIMI_BASE_URL` when the
-`JUDGE_*` equivalents are unset, so a single-key setup covers both
-paths.
-
 ## Tests
 
 ```
