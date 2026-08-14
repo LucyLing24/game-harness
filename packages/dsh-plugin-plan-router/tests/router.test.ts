@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { validateRoute, apply, name, inject } from '../src/index';
-import type { RouteUpdatedEvent } from '@game-harness/shared';
+import type { RouteUpdatedEvent } from '@game-harness/dsh-events';
 
 describe('validateRoute', () => {
   const good = () => ({

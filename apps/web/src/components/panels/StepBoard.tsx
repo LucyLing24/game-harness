@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import type { Evaluation, PlanStep, StepStatus } from '@game-harness/shared';
-import { useWorld } from '../state/world';
+import { useWorld } from '../../state/world';
 import { VERDICT_COLOR } from './JudgePanel';
-import { layoutSteps } from './MapCanvas';
-import { MarkdownBody } from './MarkdownBody';
+import { layoutSteps } from '../map/MapCanvas';
+import { MarkdownBody } from '../chrome/MarkdownBody';
 
 // Evaluations are indexed by step id (scheduler passes step.id as taskId).
 // Keep the most recent completed one per step for a compact status badge.
@@ -28,7 +28,7 @@ const DOT_COLOR: Record<StepStatus, string> = {
   done: '#4f7a3e',
 };
 
-export function TaskBoard() {
+export function StepBoard() {
   const { steps, evaluations, selectedStepId, selectStep } = useWorld();
   const verdicts = useMemo(() => latestByStep(evaluations), [evaluations]);
   const selected = useMemo(

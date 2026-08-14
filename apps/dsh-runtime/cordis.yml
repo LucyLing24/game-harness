@@ -86,6 +86,15 @@
     maxAttempts: 3
     maxReplan: 3
 
+# ─── Session host facade (ctx.gameHarness) ─────────────────────
+# The canonical facade that transports (web-transport, future CLI /
+# VSCode / etc) reach for when they need to start / continue / list
+# plan sessions. Real DSH wiring (deps.*) is a Phase-12 follow-up;
+# the omitted `deps` here means we boot with the no-op fallback,
+# which is safe and observable (logs a warning on first call).
+- id: session-host
+  name: '@game-harness/dsh-plugin-session-host'
+
 # ─── Web transport (HTTP + WS + event projection) ─────────────
 - id: web-transport
   name: '@game-harness/dsh-plugin-web-transport'
@@ -104,6 +113,12 @@
   config:
     agents:
       - id: planner
+        # Provider/model must be set on the agent entry — dsh-agent-loop
+        # does NOT auto-consult ctx.agentDefaultModel, only bundle drivers
+        # (dsh-headless / dsh-web-app) install that waterfall. See
+        # dsh-agent-loop/lib/index.js buildRequest → agent/request.
+        provider: kimi
+        model: kimi-k2.6
         # Persona injection: the plan-router publishes the route_plan
         # tool; map-generator publishes map_generate; both are visible
         # to this agent because they're global. Persona text arrives

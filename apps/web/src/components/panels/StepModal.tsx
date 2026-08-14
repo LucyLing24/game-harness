@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import type { StepStatus } from '@game-harness/shared';
-import { useWorld } from '../state/world';
-import { harness } from '../transport/socket';
-import { MarkdownBody } from './MarkdownBody';
+import { useWorld } from '../../state/world';
+import { harness } from '../../transport/socket';
+import { MarkdownBody } from '../chrome/MarkdownBody';
 
 // Status-driven styling shared with the head bubble on the map. Text is
 // what appears in both the bubble and the modal header.

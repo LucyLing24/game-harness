@@ -103,7 +103,7 @@ export function apply(ctx: Context, config: Config): void {
     isReady: () => gateway.isReady(),
     getStartupInfo: () => gateway.getStartupInfo(),
   };
-  (ctx as unknown as { judge: JudgeService }).judge = service;
+  ctx.reflect.provide('judge', service);
 
   // Tie daemon lifetime to plugin scope.
   ctx.effect(() => () => {
@@ -111,6 +111,7 @@ export function apply(ctx: Context, config: Config): void {
   });
 }
 
+apply.inject = inject;
 export default apply;
 
 // ─── Env plumbing ─────────────────────────────────────────────────

@@ -20,10 +20,10 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import type { PlanStep, StepStatus } from '@game-harness/shared';
-import { useWorld } from '../state/world';
+import { useWorld } from '../../state/world';
 import { SkeletonAgent } from './SkeletonAgent';
 import { characterFor } from './characterMap';
-import { STATUS_STYLE } from './StepModal';
+import { STATUS_STYLE } from '../panels/StepModal';
 import {
   ALL_TILES,
   PLAN_ID,
@@ -39,7 +39,7 @@ import {
 } from './layoutSteps';
 import { CLAMP_SCALE, usePanZoom } from './usePanZoom';
 
-// Re-export so existing imports (TaskBoard, tests) keep working.
+// Re-export so existing imports (StepBoard, tests) keep working.
 export { layoutSteps };
 export type { Node };
 

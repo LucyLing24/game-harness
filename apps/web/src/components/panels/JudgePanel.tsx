@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import type { Evaluation, Verdict } from '@game-harness/shared';
-import { useWorld } from '../state/world';
-import { harness } from '../transport/socket';
-import { MarkdownBody } from './MarkdownBody';
+import { useWorld } from '../../state/world';
+import { harness } from '../../transport/socket';
+import { MarkdownBody } from '../chrome/MarkdownBody';
 
-// Verdict color scheme — kept in sync with the badge on TaskBoard so the
+// Verdict color scheme — kept in sync with the badge on StepBoard so the
 // two panels feel like the same UI.
 export const VERDICT_COLOR: Record<Verdict, string> = {
   PASS: 'var(--good)',

@@ -17,16 +17,18 @@
 import { randomUUID } from 'node:crypto';
 import type {
   Evaluation,
-  JudgeVerdictEvent,
   NextAction,
   PlanStep,
   ReviewDecision,
+  Verdict,
+} from '@game-harness/shared';
+import type {
+  JudgeVerdictEvent,
   RouteStepPayload,
   StepUpdatedEvent,
-  Verdict,
   WorkerStatus,
   WorkerStatusEvent,
-} from '@game-harness/shared';
+} from '@game-harness/dsh-events';
 import type {
   JudgeEvaluationRequest,
   JudgeEvaluationResponse,

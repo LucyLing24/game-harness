@@ -194,6 +194,7 @@ export function apply(ctx: Context, config: Config = {}): void {
   );
 }
 
+apply.inject = inject;
 export default apply;
 
 // ─── Testing surface ──────────────────────────────────────────────

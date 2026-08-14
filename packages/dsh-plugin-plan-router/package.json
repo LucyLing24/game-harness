@@ -14,7 +14,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@game-harness/shared": "workspace:*"
+    "@game-harness/shared": "workspace:*",
+    "@game-harness/dsh-events": "workspace:*"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4",

@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "description": "In-process replacement for apps/bridge. Projects DSH session events into ServerEvent, translates ClientCommand into DSH actions, mounts a /ws endpoint. The old bridge process becomes a cordis plugin.",
+  "description": "Serves /ws inside the DSH runtime. Projects DSH session events (both built-in and our @game-harness/dsh-events set) into ServerEvent for the browser, translates ClientCommand into DSH-service calls.",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
@@ -17,8 +17,10 @@
   },
   "dependencies": {
     "@game-harness/shared": "workspace:*",
+    "@game-harness/dsh-events": "workspace:*",
     "@game-harness/dsh-plugin-persona-registry": "workspace:*",
     "@game-harness/dsh-plugin-plan-executor": "workspace:*",
+    "@game-harness/dsh-plugin-session-host": "workspace:*",
     "ws": "^8.18.0"
   },
   "peerDependencies": {

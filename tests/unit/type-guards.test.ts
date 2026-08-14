@@ -10,9 +10,6 @@ describe('shared type guards', () => {
       const cases: unknown[] = [
         { type: 'snapshot', state: {} },
         { type: 'agent.changed', agent: {} },
-        { type: 'edge.added', edge: {} },
-        { type: 'edge.removed', edgeId: 'e1' },
-        { type: 'task.updated', task: {} },
         { type: 'chat.message', agentId: 'plan', sessionId: 'main', role: 'agent', text: 'hi', at: 0 },
         { type: 'evaluation.updated', evaluation: {} },
         { type: 'plan.updated', title: 't', steps: [] },
@@ -26,7 +23,13 @@ describe('shared type guards', () => {
       for (const c of cases) expect(isServerEvent(c)).toBe(true);
     });
 
-    it('rejects unknown or malformed shapes', () => {
+    it('rejects unknown or malformed shapes (including retired edge/task events)', () => {
+      // These three were shipped by the OpenClaw-era bridge and have
+      // no emitter in the DSH runtime — the type guard must not admit
+      // them any more.
+      expect(isServerEvent({ type: 'edge.added', edge: {} })).toBe(false);
+      expect(isServerEvent({ type: 'edge.removed', edgeId: 'e1' })).toBe(false);
+      expect(isServerEvent({ type: 'task.updated', task: {} })).toBe(false);
       expect(isServerEvent(null)).toBe(false);
       expect(isServerEvent(undefined)).toBe(false);
       expect(isServerEvent('snapshot')).toBe(false);

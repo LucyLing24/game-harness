@@ -41,6 +41,10 @@ const OUR_PLUGINS: Array<{ pkg: string; relativePath: string }> = [
     relativePath: '../../packages/dsh-plugin-judge-external/src/index',
   },
   {
+    pkg: '@game-harness/dsh-plugin-session-host',
+    relativePath: '../../packages/dsh-plugin-session-host/src/index',
+  },
+  {
     pkg: '@game-harness/dsh-plugin-web-transport',
     relativePath: '../../packages/dsh-plugin-web-transport/src/index',
   },

@@ -3,7 +3,7 @@ import type { PlanStep } from '@game-harness/shared';
 // Import from the extracted layout module directly, not through MapCanvas —
 // pulling MapCanvas drags zustand into the test module graph, and vitest
 // runs at the repo root where zustand is only hoisted for the web app.
-import { layoutSteps } from '../../apps/web/src/components/layoutSteps';
+import { layoutSteps } from '../../apps/web/src/components/map/layoutSteps';
 
 const step = (
   id: string,

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useWorld } from '../state/world';
-import { harness } from '../transport/socket';
-import { MarkdownBody } from './MarkdownBody';
+import { useWorld } from '../../state/world';
+import { harness } from '../../transport/socket';
+import { MarkdownBody } from '../chrome/MarkdownBody';
 
 export function ChatPanel() {
   const { selectedAgent, chats, selectAgent } = useWorld();

@@ -23,36 +23,11 @@ export interface AgentSprite {
   currentTaskId?: string;
 }
 
-export type EdgeKind = 'spawn' | 'announce';
-
-export interface Edge {
-  id: string;
-  kind: EdgeKind;
-  from: AgentId;
-  to: AgentId;
-  taskId?: string;
-  at: number;
-}
-
-export type TaskStatus = 'pending' | 'running' | 'done' | 'blocked';
-
-export interface Task {
-  id: string;
-  owner: AgentId;
-  title: string;
-  status: TaskStatus;
-  dependsOn?: string[];
-  createdAt: number;
-  updatedAt: number;
-}
-
 export interface WorldState {
   agents: AgentSprite[];
   stations: Station[];
-  edges: Edge[];
-  tasks: Task[];
-  // Optional so older bridge snapshots still parse; new clients use this
-  // to restore chat history after a WebSocket reconnect.
+  // Optional so a fresh WS reconnect with a partial snapshot still
+  // parses. Everything the UI renders lives in these caches.
   chats?: Record<AgentId, ChatTurn[]>;
   evaluations?: Evaluation[];
   // The full plan submitted by the plan agent. Empty until the user
@@ -76,7 +51,8 @@ export type StepStatus =
 
 // Hex tile art. Plan agent picks one per step so the tile visually
 // matches the step's narrative phase (setup → dig → process → decode
-// → deliver) and owner. See packages/agents/plan/SOUL.md for the catalog.
+// → deliver) and owner. Catalog lives in
+// @game-harness/dsh-plugin-tool-map-generator/tiles.
 export type TileId =
   | 'LIA1' | 'LIA2' | 'LIA3' | 'LIA4' | 'LIA5' | 'LIA6'
   | 'L2B1' | 'L2B2' | 'L2B3' | 'L2B4'
@@ -192,9 +168,6 @@ export interface Evaluation {
 export type ServerEvent =
   | { type: 'snapshot'; state: WorldState }
   | { type: 'agent.changed'; agent: AgentSprite }
-  | { type: 'edge.added'; edge: Edge }
-  | { type: 'edge.removed'; edgeId: string }
-  | { type: 'task.updated'; task: Task }
   | { type: 'chat.message'; agentId: AgentId; sessionId: string; role: 'user' | 'agent' | 'system'; text: string; at: number }
   | { type: 'evaluation.updated'; evaluation: Evaluation }
   | { type: 'plan.updated'; title: string; steps: PlanStep[] }
@@ -296,9 +269,6 @@ export interface PlanSession extends PlanSessionSummary {
 const SERVER_EVENT_TYPES = new Set<string>([
   'snapshot',
   'agent.changed',
-  'edge.added',
-  'edge.removed',
-  'task.updated',
   'chat.message',
   'evaluation.updated',
   'plan.updated',

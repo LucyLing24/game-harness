@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@game-harness/shared": "workspace:*",
+    "@game-harness/dsh-events": "workspace:*",
     "@game-harness/dsh-plugin-persona-registry": "workspace:*",
     "@game-harness/dsh-plugin-judge-external": "workspace:*"
   },

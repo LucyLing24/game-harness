@@ -1,18 +1,14 @@
 import { create } from 'zustand';
 import type {
   AgentId,
-  AgentSprite,
   ChatTurn,
-  Edge,
   Evaluation,
   PlanSession,
   PlanSessionSummary,
   PlanStep,
   ServerEvent,
-  Station,
   SystemDimension,
   SystemStatus,
-  Task,
   Toast,
   WorldState,
 } from '@game-harness/shared';
@@ -38,7 +34,7 @@ interface UiState extends WorldState {
   dismissToast: (id: string) => void;
 }
 
-const empty: WorldState = { agents: [], stations: [], edges: [], tasks: [] };
+const empty: WorldState = { agents: [], stations: [] };
 
 export const useWorld = create<UiState>((set) => ({
   ...empty,
@@ -89,16 +85,6 @@ export const useWorld = create<UiState>((set) => ({
             ? s.agents.map((a) => (a.id === e.agent.id ? e.agent : a))
             : [...s.agents, e.agent];
           return { ...s, agents };
-        }
-        case 'edge.added':
-          return { ...s, edges: [...s.edges, e.edge] };
-        case 'edge.removed':
-          return { ...s, edges: s.edges.filter((x) => x.id !== e.edgeId) };
-        case 'task.updated': {
-          const tasks = s.tasks.some((t) => t.id === e.task.id)
-            ? s.tasks.map((t) => (t.id === e.task.id ? e.task : t))
-            : [...s.tasks, e.task];
-          return { ...s, tasks };
         }
         case 'chat.message': {
           const prev = s.chats[e.agentId] ?? [];
@@ -178,5 +164,3 @@ export const useWorld = create<UiState>((set) => ({
       return s;
     }),
 }));
-
-export type { AgentSprite, Edge, Evaluation, PlanStep, Station, Task };

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { useWorld } from '../state/world';
+import { useWorld } from '../../state/world';
 
 // SystemBanner
 //

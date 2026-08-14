@@ -145,4 +145,5 @@ export function apply(ctx: Context, config: Config = {}): void {
   ctx.effect(() => ctx.llm.registerAdapter([resolved.provider], adapter));
 }
 
+apply.inject = inject;
 export default apply;

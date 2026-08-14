@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   isGameHarnessSessionEvent,
   type GameHarnessSessionEvent,
-} from '../../packages/shared/src/dsh-events';
+} from '../src/index';
 
 describe('isGameHarnessSessionEvent', () => {
   it('accepts all 5 declared event types', () => {

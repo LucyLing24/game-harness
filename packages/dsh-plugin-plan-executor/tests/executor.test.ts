@@ -4,7 +4,7 @@ import type {
   RouteStepPayload,
   StepUpdatedEvent,
   WorkerStatusEvent,
-} from '@game-harness/shared';
+} from '@game-harness/dsh-events';
 import type {
   JudgeEvaluationRequest,
   JudgeEvaluationResponse,

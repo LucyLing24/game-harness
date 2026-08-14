@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { MapCanvas } from './components/MapCanvas';
-import { TaskBoard } from './components/TaskBoard';
-import { JudgePanel } from './components/JudgePanel';
-import { ChatPanel } from './components/ChatPanel';
-import { StepModal } from './components/StepModal';
-import { SystemBanner } from './components/SystemBanner';
-import { ToastCenter } from './components/ToastCenter';
+import { MapCanvas } from './components/map/MapCanvas';
+import { StepBoard } from './components/panels/StepBoard';
+import { JudgePanel } from './components/panels/JudgePanel';
+import { ChatPanel } from './components/panels/ChatPanel';
+import { StepModal } from './components/panels/StepModal';
+import { SystemBanner } from './components/chrome/SystemBanner';
+import { ToastCenter } from './components/chrome/ToastCenter';
 import { useWorld } from './state/world';
 import { harness } from './transport/socket';
 
@@ -17,12 +17,11 @@ export default function App() {
     selectAgent,
     selectStep,
     selectedStepId,
-    tasks,
     evaluations,
     steps,
   } = useWorld();
   const [planInput, setPlanInput] = useState('');
-  const [openPanel, setOpenPanel] = useState<'tasks' | 'judge' | null>(null);
+  const [openPanel, setOpenPanel] = useState<'steps' | 'judge' | null>(null);
 
   useEffect(() => {
     const unsub = harness.subscribe(apply);
@@ -55,7 +54,7 @@ export default function App() {
     setPlanInput('');
   };
 
-  const taskCount = tasks?.length ?? 0;
+  const stepCount = steps?.length ?? 0;
   const judgeCount = evaluations?.length ?? 0;
 
   // Active sub-agent steps → show the dropdown alongside the input so
@@ -207,7 +206,7 @@ export default function App() {
       >
         <button
           type="button"
-          onClick={() => setOpenPanel((p) => (p === 'tasks' ? null : 'tasks'))}
+          onClick={() => setOpenPanel((p) => (p === 'steps' ? null : 'steps'))}
           style={{
             ...panelStyle,
             pointerEvents: 'auto',
@@ -221,15 +220,15 @@ export default function App() {
             justifyContent: 'space-between',
             fontFamily: 'inherit',
           }}
-          aria-expanded={openPanel === 'tasks'}
+          aria-expanded={openPanel === 'steps'}
         >
-          <span>TASKS</span>
-          <span style={{ color: 'var(--accent)' }}>{taskCount}</span>
+          <span>STEPS</span>
+          <span style={{ color: 'var(--accent)' }}>{stepCount}</span>
         </button>
-        {openPanel === 'tasks' && (
+        {openPanel === 'steps' && (
           <div style={{ ...panelStyle, pointerEvents: 'auto', flex: 1 }}>
             <div style={{ overflowY: 'auto', flex: 1 }}>
-              <TaskBoard />
+              <StepBoard />
             </div>
           </div>
         )}

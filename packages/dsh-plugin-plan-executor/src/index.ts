@@ -14,14 +14,13 @@
  */
 
 import type { Context } from '@deepseek-ai/cordis';
+import type { PlanStep, ReviewDecision } from '@game-harness/shared';
 import type {
   JudgeVerdictEvent,
-  PlanStep,
-  ReviewDecision,
   RouteUpdatedEvent,
   StepUpdatedEvent,
   WorkerStatusEvent,
-} from '@game-harness/shared';
+} from '@game-harness/dsh-events';
 import type { JudgeService } from '@game-harness/dsh-plugin-judge-external';
 import type { PersonaRegistry } from '@game-harness/dsh-plugin-persona-registry';
 import {
@@ -163,7 +162,7 @@ export function apply(ctx: Context, config: Config = {}): void {
     resolveReview: (stepId, decision) => executor.resolveReview(stepId, decision),
     listSteps: () => executor.listSteps(),
   };
-  (ctx as unknown as { planExecutor: PlanExecutorService }).planExecutor = service;
+  ctx.reflect.provide('planExecutor', service);
 
   // Listen for route/updated to start walking. In real cordis this is
   // ctx.on('route/updated', ...); we spell it out defensively so a
@@ -182,4 +181,5 @@ export function apply(ctx: Context, config: Config = {}): void {
   }
 }
 
+apply.inject = inject;
 export default apply;

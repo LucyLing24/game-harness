@@ -18,6 +18,7 @@ src/judge_agent_benchmark.egg-info/requires.txt
 src/judge_agent_benchmark.egg-info/top_level.txt
 tests/test_benchmark_dataset.py
 tests/test_benchmark_runner.py
+tests/test_daemon_smoke.py
 tests/test_evaluators.py
 tests/test_freeze_dataset.py
 tests/test_models_and_scoring.py

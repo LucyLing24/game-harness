@@ -31,24 +31,25 @@ import type {
   AgentSprite,
   ChatTurn,
   Evaluation,
-  JudgeVerdictEvent,
-  MapProjectedEvent,
   PlanSessionSummary,
   PlanStep,
-  RouteStepPayload,
-  RouteUpdatedEvent,
   ServerEvent,
   Station,
-  StepUpdatedEvent,
   SystemDimension,
   SystemState,
-  Task,
   TileId,
   Toast,
-  WorkerStatus,
-  WorkerStatusEvent,
   WorldState,
 } from '@game-harness/shared';
+import type {
+  JudgeVerdictEvent,
+  MapProjectedEvent,
+  RouteStepPayload,
+  RouteUpdatedEvent,
+  StepUpdatedEvent,
+  WorkerStatus,
+  WorkerStatusEvent,
+} from '@game-harness/dsh-events';
 
 // ─── DSH-side inbound event shapes (kept structural so we don't need
 //     to import DSH types at the projector level) ────────────────
@@ -161,8 +162,6 @@ export class Projector {
     const state: WorldState = {
       agents: [...this.agents.values()],
       stations: [...this.stations.values()],
-      edges: this.edgesFromRoute(),
-      tasks: [],
       chats: Object.fromEntries(this.chats.entries()),
       evaluations: [...this.evaluations.values()].sort(
         (a, b) => a.requestedAt - b.requestedAt,
@@ -362,12 +361,5 @@ export class Projector {
     return [
       { type: 'session.reset', sessionId: e.sessionId, startedAt: e.startedAt },
     ];
-  }
-
-  private edgesFromRoute() {
-    // The web renders DAG edges from PlanStep.dependsOn directly, so
-    // the wire-level `edges` field can stay empty. Kept for schema
-    // parity with the pre-DSH WorldState shape.
-    return [];
   }
 }

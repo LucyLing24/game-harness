@@ -2,7 +2,7 @@
 //
 // Renders arbitrary agent- or judge-emitted text as GitHub-flavoured
 // Markdown. Kept in one place so every surface that shows model output
-// (ChatPanel, StepModal, JudgePanel, TaskBoard) renders it the same
+// (ChatPanel, StepModal, JudgePanel, StepBoard) renders it the same
 // way — no `**bold**` bleed-through, no raw `1.  a\n2.  b` numeric
 // bullets, no naked URLs.
 //

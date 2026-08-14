@@ -57,20 +57,14 @@ export interface Config {
 }
 
 // ─── DSH service shims ───────────────────────────────────────────
-// We look these up loosely; each one's absence is degraded, not fatal.
+// Every consumed service is looked up loosely (ctx.get returns
+// undefined when the plugin isn't mounted); we degrade rather than
+// throw so this transport can boot in isolation for tests.
 
-interface HarnessLikeService {
-  /** Start a fresh session and prompt it (plan.send equivalent). */
-  startNewSession(text: string): Promise<void> | void;
-  /** Prompt the current live plan session (agent.reply → plan). */
-  promptCurrent(text: string): Promise<void> | void;
-  /** Append a user turn to a sub-agent's chat log without dispatching. */
-  appendUserTurn(agentId: string, text: string): void;
-  /** Return the archived + current sessions summary list. */
-  listSessions(): Array<{ id: string; title: string; startedAt: number; endedAt: number | null }>;
-  /** Return one session's full detail. */
-  getSession(id: string): unknown;
-}
+// The public GameHarnessService lives in dsh-plugin-session-host —
+// importing here gives us the interface without a runtime coupling
+// (session-host is only a peer dep, not a hard one).
+import type { GameHarnessService } from '@game-harness/dsh-plugin-session-host';
 
 interface ExecutorLikeService {
   resolveReview(stepId: string, decision: 'approved' | 'rejected'): void;
@@ -99,7 +93,7 @@ export function apply(ctx: Context, config: Config = {}): void {
   // stripped test context; skip gracefully.
   const on = (
     ctx as unknown as {
-      on?: (evt: string, cb: (payload: unknown) => void) => () => void;
+      on?: (evt: string, cb: (...args: unknown[]) => void) => () => void;
     }
   ).on;
   const evtNames: Array<InboundEvent['type']> = [
@@ -127,6 +121,57 @@ export function apply(ctx: Context, config: Config = {}): void {
         }),
       );
     }
+    // Real DSH sessions emit `session/event` with (session, event) args.
+    // Translate the user/assistant/tool-result variants into the
+    // `session/message` shape the projector already consumes. Without
+    // this bridge the planner's replies would never reach the web UI.
+    disposers.push(
+      on('session/event', (...args) => {
+        const [session, event] = args as [
+          { id?: string; header?: { id?: string } },
+          {
+            type: string;
+            data?: { message?: { role?: string; content?: unknown[] } } & Record<string, unknown>;
+          },
+        ];
+        if (!event || typeof event !== 'object') return;
+        const surfaceType = event.type;
+        if (
+          surfaceType !== 'assistant/message' &&
+          surfaceType !== 'user/message' &&
+          surfaceType !== 'tool/result'
+        )
+          return;
+        const dataMsg = event.data?.message as { role?: string; content?: unknown[] } | undefined;
+        // user/message and tool/result carry the message at event.data itself;
+        // assistant/message wraps under event.data.message.
+        const message =
+          surfaceType === 'assistant/message'
+            ? dataMsg
+            : (event.data as { role?: string; content?: unknown[] } | undefined);
+        if (!message || !Array.isArray(message.content)) return;
+        const text = flattenContentToText(message.content);
+        if (!text) return;
+        const sessionId = session?.id ?? session?.header?.id ?? 'unknown';
+        const role: 'user' | 'assistant' | 'system' =
+          surfaceType === 'assistant/message'
+            ? 'assistant'
+            : surfaceType === 'user/message'
+              ? 'user'
+              : 'system';
+        // Map planner's session id → the fixed sprite id 'plan' the UI knows.
+        const agentId = sessionId.startsWith('planner-session-') ? 'plan' : sessionId;
+        const inbound: InboundEvent = {
+          type: 'session/message',
+          agentId,
+          sessionId,
+          role,
+          text,
+          at: Date.now(),
+        };
+        fanOut(projector.project(inbound));
+      }),
+    );
   }
 
   // ── HTTP + WS server. Attach to dsh-host-webserver if available, else
@@ -181,9 +226,7 @@ export function apply(ctx: Context, config: Config = {}): void {
   });
 
   // Publish the projector so other plugins / tests can introspect it.
-  (ctx as unknown as { webTransport: { projector: Projector } }).webTransport = {
-    projector,
-  };
+  ctx.reflect.provide('webTransport', { projector });
 
   ctx.effect(() => () => {
     for (const d of disposers) d();
@@ -194,6 +237,9 @@ export function apply(ctx: Context, config: Config = {}): void {
   });
 }
 
+apply.inject = inject;
+export default apply;
+
 // ─── Command dispatch ────────────────────────────────────────────
 
 function dispatch(
@@ -203,7 +249,7 @@ function dispatch(
   ws: WebSocket,
 ): void {
   const get = (ctx as unknown as { get?: <T>(n: string) => T | undefined }).get;
-  const harness = get?.<HarnessLikeService>('gameHarness');
+  const harness = get?.<GameHarnessService>('gameHarness');
   const executor = get?.<ExecutorLikeService>('planExecutor');
 
   switch (action.action) {
@@ -276,6 +322,24 @@ function normalizeEvent(
   // synthesize it from the event name.
   if (!p.type) (p as { type: unknown }).type = name;
   return p as unknown as InboundEvent;
+}
+
+/** Flatten a DSH ContentBlock[] into a plain-text projection: keep the
+ *  `text` blocks concatenated; describe tool-use / tool-result blocks in
+ *  a compact form so the chat UI still surfaces what happened without
+ *  needing to render them structurally. */
+function flattenContentToText(blocks: unknown[]): string {
+  const parts: string[] = [];
+  for (const raw of blocks) {
+    if (!raw || typeof raw !== 'object') continue;
+    const b = raw as { type?: string; text?: string; name?: string };
+    if (b.type === 'text' && typeof b.text === 'string') parts.push(b.text);
+    else if (b.type === 'tool_use' || b.type === 'tool-use')
+      parts.push(`[tool call: ${b.name ?? 'unknown'}]`);
+    else if (b.type === 'tool_result' || b.type === 'tool-result')
+      parts.push(`[tool result]`);
+  }
+  return parts.join('\n').trim();
 }
 
 /** Optional at-boot system-status frames pushed to fresh clients. */

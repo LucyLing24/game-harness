@@ -16,7 +16,7 @@
 import type { Context } from '@deepseek-ai/cordis';
 import { defineTool } from '@deepseek-ai/dsh-tools';
 import type { ContentBlock } from '@deepseek-ai/dsh-llm';
-import type { RouteStepPayload, RouteUpdatedEvent } from '@game-harness/shared';
+import type { RouteStepPayload, RouteUpdatedEvent } from '@game-harness/dsh-events';
 
 export const name = 'game-harness-plan-router';
 export const inject = ['tools'];
@@ -222,4 +222,5 @@ export function apply(ctx: Context, config: Config = {}): void {
   );
 }
 
+apply.inject = inject;
 export default apply;

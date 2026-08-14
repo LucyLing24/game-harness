@@ -106,11 +106,10 @@ export interface Config {
 export function apply(ctx: Context, config: Config): void {
   const personae = loadPersonaeFromDir(config.root);
   const registry = createRegistry(config.root, personae);
-  // Publish on ctx (cordis convention: assign named service; the
-  // enclosing scope owns lifetime).
-  (ctx as unknown as { personae: PersonaRegistry }).personae = registry;
+  ctx.reflect.provide('personae', registry);
 }
 
+apply.inject = inject;
 export default apply;
 
 // ─── Loader (testable in isolation) ───────────────────────────────

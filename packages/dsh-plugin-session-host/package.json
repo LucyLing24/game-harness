@@ -1,0 +1,27 @@
+{
+  "name": "@game-harness/dsh-plugin-session-host",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Owns the ctx.gameHarness service — the canonical facade the web-transport plugin (and any future client transport) uses to start / continue / list plan sessions. Wraps DSH's agent + session services in one contract so consumers don't couple to DSH internals directly.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@game-harness/shared": "workspace:*"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4",
+    "@deepseek-ai/dsh-llm": "^0.1.0-rc.6"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-llm": "^0.1.0-rc.6"
+  }
+}
