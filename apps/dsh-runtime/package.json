@@ -1,0 +1,23 @@
+{
+  "name": "@game-harness/dsh-runtime",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "DSH profile composing all game-harness cordis plugins over dsh-base. Spawned by apps/desktop (or `pnpm dev`) — replaces apps/bridge as the backend process.",
+  "scripts": {
+    "start": "dsh --profile game-harness .",
+    "dev": "DSH_LOG_LEVEL=debug dsh --profile game-harness .",
+    "dump-config": "dsh --profile game-harness . --dump-config",
+    "dump-default": "dsh --profile game-harness . --dump-default-config"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.1.0-rc.6",
+    "@game-harness/dsh-plugin-llm-kimi": "workspace:*",
+    "@game-harness/dsh-plugin-tool-map-generator": "workspace:*",
+    "@game-harness/dsh-plugin-plan-router": "workspace:*",
+    "@game-harness/dsh-plugin-plan-executor": "workspace:*",
+    "@game-harness/dsh-plugin-persona-registry": "workspace:*",
+    "@game-harness/dsh-plugin-judge-external": "workspace:*",
+    "@game-harness/dsh-plugin-web-transport": "workspace:*"
+  }
+}

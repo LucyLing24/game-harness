@@ -1,0 +1,2 @@
+[console_scripts]
+judge-agent = judge_agent.cli:main

@@ -1,0 +1,208 @@
+{
+  "role": "SCT2",
+  "faction": "SCT",
+  "front": {
+    "baseScale": 1,
+    "order": [
+      "upper_arm_R",
+      "lower_arm_R",
+      "SCT2_front_body",
+      "upper_arm_L",
+      "lower_arm_L",
+      "SCT2_dec"
+    ],
+    "parts": {
+      "upper_arm_R": {
+        "file": "SCT2_upper_arm.png",
+        "srcDir": "SCT/SCT2",
+        "w": 99,
+        "h": 121,
+        "x": -67,
+        "y": -251,
+        "pivot": [
+          0.32,
+          0.033
+        ],
+        "z": 8,
+        "role": "armR",
+        "flipX": true
+      },
+      "lower_arm_R": {
+        "file": "SCT2_lower_arm.png",
+        "srcDir": "SCT/SCT2",
+        "w": 114,
+        "h": 104,
+        "x": -41,
+        "y": -154,
+        "pivot": [
+          0.086,
+          0.238
+        ],
+        "z": 8,
+        "role": "forearmR",
+        "parent": "upper_arm_R",
+        "flipX": true
+      },
+      "SCT2_front_body": {
+        "file": "SCT2_front_body.png",
+        "srcDir": "SCT/SCT2",
+        "w": 288,
+        "h": 723,
+        "x": -138.528,
+        "y": -485.856,
+        "pivot": [
+          0.481,
+          0.672
+        ],
+        "z": 6,
+        "role": "torso"
+      },
+      "SCT2_dec": {
+        "file": "SCT2_DEC.png",
+        "srcDir": "SCT/SCT2",
+        "w": 161,
+        "h": 189,
+        "x": -43.2,
+        "y": -325.35,
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "z": 7,
+        "role": "prop",
+        "parent": "lower_arm_L"
+      },
+      "upper_arm_L": {
+        "file": "SCT2_upper_arm.png",
+        "srcDir": "SCT/SCT2",
+        "w": 99,
+        "h": 121,
+        "x": -32,
+        "y": -251,
+        "pivot": [
+          0.68,
+          0.033
+        ],
+        "z": 8,
+        "role": "armL"
+      },
+      "lower_arm_L": {
+        "file": "SCT2_lower_arm.png",
+        "srcDir": "SCT/SCT2",
+        "w": 114,
+        "h": 104,
+        "x": -100,
+        "y": -154,
+        "pivot": [
+          0.914,
+          0.238
+        ],
+        "z": 8,
+        "role": "forearmL",
+        "parent": "upper_arm_L"
+      }
+    }
+  },
+  "back": {
+    "baseScale": 1,
+    "order": [
+      "upper_arm_R",
+      "lower_arm_R",
+      "SCT2_back_body",
+      "upper_arm_L",
+      "lower_arm_L",
+      "SCT2_dec"
+    ],
+    "parts": {
+      "SCT2_dec": {
+        "file": "SCT2_DEC.png",
+        "srcDir": "SCT/SCT2",
+        "w": 161,
+        "h": 189,
+        "x": -43.2,
+        "y": -325.35,
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "z": 7,
+        "role": "prop",
+        "parent": "lower_arm_L"
+      },
+      "upper_arm_R": {
+        "file": "SCT2_upper_arm.png",
+        "srcDir": "SCT/SCT2",
+        "w": 99,
+        "h": 121,
+        "x": -67,
+        "y": -251,
+        "pivot": [
+          0.32,
+          0.033
+        ],
+        "z": 8,
+        "role": "armR",
+        "flipX": true
+      },
+      "lower_arm_R": {
+        "file": "SCT2_lower_arm.png",
+        "srcDir": "SCT/SCT2",
+        "w": 114,
+        "h": 104,
+        "x": -41,
+        "y": -154,
+        "pivot": [
+          0.086,
+          0.238
+        ],
+        "z": 8,
+        "role": "forearmR",
+        "parent": "upper_arm_R",
+        "flipX": true
+      },
+      "SCT2_back_body": {
+        "file": "SCT2_back_body.png",
+        "srcDir": "SCT/SCT2",
+        "w": 195,
+        "h": 706,
+        "x": -93.795,
+        "y": -474.432,
+        "pivot": [
+          0.481,
+          0.672
+        ],
+        "z": 6,
+        "role": "torso"
+      },
+      "upper_arm_L": {
+        "file": "SCT2_upper_arm.png",
+        "srcDir": "SCT/SCT2",
+        "w": 99,
+        "h": 121,
+        "x": -32,
+        "y": -251,
+        "pivot": [
+          0.68,
+          0.033
+        ],
+        "z": 8,
+        "role": "armL"
+      },
+      "lower_arm_L": {
+        "file": "SCT2_lower_arm.png",
+        "srcDir": "SCT/SCT2",
+        "w": 114,
+        "h": 104,
+        "x": -100,
+        "y": -154,
+        "pivot": [
+          0.914,
+          0.238
+        ],
+        "z": 8,
+        "role": "forearmL",
+        "parent": "upper_arm_L"
+      }
+    }
+  }
+}

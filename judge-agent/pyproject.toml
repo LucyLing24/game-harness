@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "judge-agent-benchmark"
+version = "0.2.1"
+description = "Standalone Judge Agent and joint-vs-modular benchmark"
+requires-python = ">=3.11"
+dependencies = [
+  "openai>=1.60,<3",
+  "pydantic>=2.8,<3",
+  "python-dotenv>=1.0,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0,<9"]
+report = [
+  "matplotlib>=3.9,<4",
+  "pillow>=11,<12",
+  "python-docx>=1.1,<2",
+]
+
+[project.scripts]
+judge-agent = "judge_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

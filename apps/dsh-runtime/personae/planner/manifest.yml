@@ -1,0 +1,15 @@
+id: planner
+name: 参谋长
+provider: kimi
+model: kimi-k2.6
+contextWindow: 40
+maxToolIters: 8
+tools:
+  - route_plan
+  - map_generate
+judgeMode:
+  # Planner's own decomposition is judged by the plan-observer path,
+  # not by step-level Judge. But we still record a plan-level mode in
+  # case a future consumer wants it.
+  repeats: 1
+  threshold: 0.5

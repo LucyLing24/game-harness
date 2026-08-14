@@ -1,0 +1,26 @@
+{
+  "status": "frozen_development_set",
+  "version": "2.0",
+  "frozen_at": "2026-07-28T10:05:13.752684+00:00",
+  "file": "cases_v2.jsonl",
+  "sha256": "ff23d07d7ae62ab8e39b46efe3a27bc10049dc2113bbc4e9ac7703fd085a8c5d",
+  "source_dataset": "cases.jsonl",
+  "source_dataset_sha256": "9cba8d6f43081d21d1487b4eb71d06f10a7ae32947bab5f145a44510f458d15a",
+  "labels_file": "annotation\\exports\\labels_v2_frozen.json",
+  "labels_sha256": "e980da865ec69049231373d2fe44b7d54d0bc21ce5686f662ffcba2ecf86d938",
+  "annotator": "Codex first pass + Li Yuhe adjudication",
+  "case_count": 30,
+  "verdict_distribution": {
+    "BLOCK": 4,
+    "DEVIATE": 5,
+    "HOLD": 5,
+    "PASS": 5,
+    "REVIEW": 6,
+    "WARN": 5
+  },
+  "label_review": {
+    "status": "confirmed",
+    "uncertain_cases": []
+  },
+  "usage": "development_calibration_only"
+}

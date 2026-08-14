@@ -1,0 +1,102 @@
+/* Neutral, cool-toned palette. System font stack — no network dep. */
+:root {
+  --bg: #f5f5f7;
+  --bg-soft: #eef0f3;
+  --paper: #ffffff;
+  --paper-card: rgba(255, 255, 255, 0.92);
+  --ink: #1d1d1f;
+  --ink-soft: #48484a;
+  --muted: #86868b;
+  --line: #d2d2d7;
+  --border: rgba(60, 60, 67, 0.18);
+  --border-strong: rgba(60, 60, 67, 0.42);
+
+  --accent: #0a84ff;
+  --accent-soft: #66b0ff;
+  --good: #30a46c;
+  --warn: #e0a437;
+  --bad: #e5484d;
+  --think: #5b6cff;
+  --panel: var(--paper-card);
+  --grid: rgba(60, 60, 67, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue',
+    Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+}
+
+/* Tiles are hand-drawn PNGs; keep them crisp but antialiased — the
+   pixelated rendering hint from the pixel era made them chunky. */
+img {
+  image-rendering: auto;
+}
+canvas {
+  image-rendering: pixelated;
+}
+
+button {
+  font-family: inherit;
+  background: var(--paper-card);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease,
+    box-shadow 160ms ease;
+  box-shadow: 0 1px 0 rgba(60, 60, 67, 0.06);
+}
+
+button:hover {
+  border-color: var(--accent);
+  background: #f7faff;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+@keyframes tile-in {
+  from { opacity: 0; transform: scale(0.4) translateY(20px); }
+  to   { opacity: 1; transform: scale(1)   translateY(0);    }
+}
+
+@keyframes pulse-ring {
+  0%, 100% { box-shadow: 0 0 6px 0 currentColor; }
+  50%      { box-shadow: 0 0 16px 4px currentColor; }
+}
+
+/* Softly drift explored path dashes so spawn "trails" feel alive
+   instead of static arrows. */
+@keyframes trail-drift {
+  from { stroke-dashoffset: 0;   }
+  to   { stroke-dashoffset: -32; }
+}

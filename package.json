@@ -1,0 +1,28 @@
+{
+  "name": "game-harness",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Gamified multi-agent harness — DSH runtime + React hex-map UI + independent Judge agent.",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter=@game-harness/web --filter=@game-harness/dsh-runtime run dev",
+    "dev:web": "pnpm --filter @game-harness/web dev",
+    "dev:runtime": "pnpm --filter @game-harness/dsh-runtime dev",
+    "dev:desktop": "pnpm --filter @game-harness/desktop dev",
+    "build": "pnpm -r run build",
+    "lint": "pnpm -r run lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/ws": "^8.5.13",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "ws": "^8.18.0"
+  }
+}

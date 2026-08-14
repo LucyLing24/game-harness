@@ -1,0 +1,112 @@
+# DSH profile: game-harness
+#
+# Boots the DSH runtime with our 6 custom plugins layered on top of
+# `@deepseek-ai/dsh-base`'s default plugin set. Load order matters:
+# services must be published before dependents inject them.
+#
+# Environment expected (see apps/bridge/.env.example → moved here):
+#   KIMI_API_KEY (or OPENCLAW_API_KEY as legacy fallback)
+#   KIMI_BASE_URL (defaults to public gateway)
+#   JUDGE_PYTHON  (defaults to ../../judge-agent/.venv/bin/python)
+#   HARNESS_WORKSPACE (defaults to ../../.data/workspace)
+
+# ─── Base plugins (from dsh-base + dsh-headless) ─────────────────
+# We list only the rows we actively depend on. dsh-base is composed
+# by naming it as a bundle in package.json's `dsh.profile.bundles`;
+# these overrides tune its defaults for game-harness.
+
+- id: agent-default-model
+  name: '@deepseek-ai/dsh-agent-default-model'
+  config:
+    # Every agent that doesn't declare its own model reads this.
+    # Individual personae override via their manifest.yml.
+    provider: kimi
+    model: kimi-k2.6
+
+- id: llm-deepseek
+  name: '@deepseek-ai/dsh-llm-deepseek'
+  disabled: true    # We don't ship a DeepSeek route; kimi covers our need.
+
+- id: llm-pi-ai
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  disabled: true    # Same — one provider is enough for the demo.
+
+# ─── Custom LLM adapter ─────────────────────────────────────────
+- id: llm-kimi
+  name: '@game-harness/dsh-plugin-llm-kimi'
+  config:
+    provider: kimi
+    baseURL: !!js >-
+      process.env.KIMI_BASE_URL ?? process.env.OPENCLAW_BASE_URL ??
+      'https://apicz.boyuerichdata.com/v1'
+    apiKeyEnv: KIMI_API_KEY
+
+# ─── Persona catalog (loaded once at boot) ──────────────────────
+- id: personae
+  name: '@game-harness/dsh-plugin-persona-registry'
+  config:
+    root: !!js require('node:path').resolve(__dirname, 'personae')
+
+# ─── Custom tool: map-generator ─────────────────────────────────
+- id: tool-map-generate
+  name: '@game-harness/dsh-plugin-tool-map-generator'
+  config:
+    toolName: map_generate
+    emitSessionEvent: true
+
+# ─── Custom tool: route_plan (planner's DAG submission) ─────────
+- id: tool-route-plan
+  name: '@game-harness/dsh-plugin-plan-router'
+  config:
+    toolName: route_plan
+    maxSteps: 12
+
+# ─── External Judge daemon ─────────────────────────────────────
+- id: judge-external
+  name: '@game-harness/dsh-plugin-judge-external'
+  config:
+    python: !!js >-
+      process.env.JUDGE_PYTHON ?? require('node:path').resolve(
+        __dirname, '..', '..', 'judge-agent', '.venv', 'bin', 'python',
+      )
+    daemonPath: !!js >-
+      require('node:path').resolve(
+        __dirname, '..', '..', 'judge-agent', 'scripts', 'judge_daemon.py',
+      )
+    cwd: !!js >-
+      require('node:path').resolve(__dirname, '..', '..', 'judge-agent')
+    timeoutMs: 120000
+    restartDelayMs: 1000
+
+# ─── DAG walker ────────────────────────────────────────────────
+- id: plan-executor
+  name: '@game-harness/dsh-plugin-plan-executor'
+  config:
+    subagentProvider: spawn      # dsh-subagent-spawn-in-process
+    maxAttempts: 3
+    maxReplan: 3
+
+# ─── Web transport (HTTP + WS + event projection) ─────────────
+- id: web-transport
+  name: '@game-harness/dsh-plugin-web-transport'
+  config:
+    port: 7173               # matches vite.e2e.config.ts + legacy bridge port
+    allowOrigin: !!js process.env.ALLOW_ORIGIN ?? 'http://localhost:5173'
+    maxTextBytes: 8000
+
+# ─── Root agent (planner) ─────────────────────────────────────
+# The agent-loop reads this list at boot and creates one live agent
+# per entry. Ours is the planner: its persona / tools / model are
+# declared through its persona-registry entry, so this row just
+# names the identity.
+- id: agent-loop
+  name: '@deepseek-ai/dsh-agent-loop'
+  config:
+    agents:
+      - id: planner
+        # Persona injection: the plan-router publishes the route_plan
+        # tool; map-generator publishes map_generate; both are visible
+        # to this agent because they're global. Persona text arrives
+        # via a setup callback (wired by plan-router internals in a
+        # future revision); for now we lean on the deployment system
+        # prompt override the runtime supplies.

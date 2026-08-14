@@ -1,0 +1,15 @@
+id: scout
+name: 侦察
+provider: kimi
+model: kimi-k2.6
+contextWindow: 24
+maxToolIters: 24
+tools:
+  - web_fetch
+  - web_search
+  - fs_read
+  - fs_write
+judgeMode:
+  repeats: 3
+  threshold: 0.66
+  reviewOnAmbiguous: false

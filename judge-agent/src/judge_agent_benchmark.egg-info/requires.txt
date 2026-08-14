@@ -1,0 +1,11 @@
+openai<3,>=1.60
+pydantic<3,>=2.8
+python-dotenv<2,>=1.0
+
+[dev]
+pytest<9,>=8.0
+
+[report]
+matplotlib<4,>=3.9
+pillow<12,>=11
+python-docx<2,>=1.1

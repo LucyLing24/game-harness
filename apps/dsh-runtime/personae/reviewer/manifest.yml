@@ -1,0 +1,13 @@
+id: reviewer
+name: 审校
+provider: kimi
+model: kimi-k2.6
+contextWindow: 24
+maxToolIters: 16
+tools:
+  - fs_read
+  - fs_write
+  - web_fetch
+judgeMode:
+  repeats: 1
+  threshold: 0.5

@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "request_id": "request-demo-001",
+  "mode": "joint",
+  "input": {
+    "run_id": "run-demo-001",
+    "step_id": "search-papers-01",
+    "agent_id": "research-agent",
+    "parent_step_id": null,
+    "attempt_index": 1,
+    "task_goal": "检索三篇与多Agent调试相关的论文，并总结界面设计启示。",
+    "plan_step": "检索并筛选候选论文",
+    "expected_state": [
+      {
+        "criterion_id": "search_executed",
+        "description": "完成论文检索动作"
+      },
+      {
+        "criterion_id": "three_relevant",
+        "description": "获得至少三篇与多Agent调试直接相关的论文"
+      },
+      {
+        "criterion_id": "traceable_metadata",
+        "description": "每篇论文包含可追溯的标题和链接"
+      }
+    ],
+    "previous_state": {
+      "papers_found": 0,
+      "status": "pending"
+    },
+    "action": {
+      "tool": "paper_search",
+      "arguments": {
+        "query": "multi-agent debugging",
+        "limit": 10
+      }
+    },
+    "observation": {
+      "status": "success",
+      "results": [
+        {
+          "title": "Debugging Multi-Agent Systems",
+          "url": "https://example.org/p1"
+        },
+        {
+          "title": "Agent Workflow Debugging",
+          "url": "https://example.org/p2"
+        },
+        {
+          "title": "Observability for Multi-Agent LLM Systems",
+          "url": "https://example.org/p3"
+        }
+      ]
+    },
+    "constraints": [
+      "论文必须与多Agent调试直接相关",
+      "结果必须包含可追溯链接"
+    ],
+    "context": {
+      "workflow": "literature_research"
+    },
+    "metadata": {
+      "source": "openclaw"
+    },
+    "progress_threshold": 0.6
+  },
+  "metadata": {
+    "caller": "openclaw",
+    "environment": "development"
+  }
+}

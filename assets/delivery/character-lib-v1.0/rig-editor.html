@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIG 装配器 · Aria Rig Editor</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background:#1c1b22; color:#e6e2dc; overflow:hidden; }
+  #app { display:flex; height:100vh; }
+
+  /* 左：部件库 */
+  #palette { width:230px; background:#25232e; border-right:1px solid #3a3744; display:flex; flex-direction:column; }
+  #palette h3 { font-size:12px; padding:10px 12px; color:#9a93a8; letter-spacing:1px; border-bottom:1px solid #3a3744; }
+  #fileLoad { padding:10px 12px; border-bottom:1px solid #3a3744; }
+  #fileLoad input { font-size:11px; color:#9a93a8; width:100%; }
+  #fileLoad button { margin-top:8px; width:100%; padding:7px; background:#4a6660; color:#fff; border:none; border-radius:5px; cursor:pointer; font-size:12px; }
+  .group { flex:1; overflow-y:auto; padding:6px; }
+  .group-title { font-size:11px; color:#7d7790; padding:8px 6px 4px; position:sticky; top:0; background:#25232e; }
+  .thumb { display:flex; align-items:center; gap:6px; padding:5px 6px; border-radius:5px; cursor:grab; font-size:11px; }
+  .thumb:hover { background:#322f3d; }
+  .thumb img { width:30px; height:30px; object-fit:contain; background:#15141a; border-radius:3px; }
+  .thumb span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* 中：画布 */
+  #stageWrap { flex:1; position:relative; overflow:auto; background:
+      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px) 0 0/40px 40px,
+      #15141a; }
+  #stage { position:relative; width:2400px; height:2400px; }
+  #origin { position:absolute; left:1200px; top:1400px; width:18px; height:18px; margin:-9px 0 0 -9px;
+            border:2px solid #e8a44a; border-radius:50%; cursor:move; z-index:9999;
+            box-shadow:0 0 0 4px rgba(232,164,74,.2); }
+  #origin::before, #origin::after { content:''; position:absolute; background:#e8a44a; }
+  #origin::before { left:50%; top:-14px; width:1px; height:14px; }
+  #origin::after { top:50%; left:-14px; height:1px; width:14px; }
+  .part { position:absolute; cursor:move; }
+  .part img { display:block; pointer-events:none; }
+  .part.sel { outline:1px dashed #e8a44a; outline-offset:1px; }
+  .part .pivotDot { position:absolute; width:10px; height:10px; margin:-5px 0 0 -5px;
+            background:#e85a7a; border-radius:50%; border:2px solid #fff; z-index:50; pointer-events:none; }
+  .hint { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); background:#2a2832;
+          padding:8px 14px; border-radius:6px; font-size:12px; color:#bdb6cb; z-index:5; }
+
+  /* 右：属性 */
+  #props { width:260px; background:#25232e; border-left:1px solid #3a3744; padding:12px; overflow-y:auto; }
+  #props h3 { font-size:12px; color:#9a93a8; letter-spacing:1px; margin-bottom:10px; }
+  .field { margin-bottom:12px; }
+  .field label { display:block; font-size:11px; color:#9a93a8; margin-bottom:4px; }
+  .field input[type=text], .field input[type=number] { width:100%; padding:6px; background:#15141a;
+          border:1px solid #3a3744; border-radius:4px; color:#e6e2dc; font-size:12px; }
+  .field .row { display:flex; gap:6px; }
+  .field .row input { flex:1; }
+  .chk { display:flex; align-items:center; gap:6px; font-size:12px; }
+  .orderList { font-size:12px; }
+  .orderItem { display:flex; align-items:center; gap:6px; padding:5px 6px; background:#1f1e27; border-radius:4px; margin-bottom:4px; }
+  .orderItem button { background:#3a3744; border:none; color:#e6e2dc; width:20px; height:20px; border-radius:3px; cursor:pointer; flex:none; }
+  .orderItem .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .orderItem.active { outline:1px solid #e8a44a; }
+  .btn { width:100%; padding:9px; border:none; border-radius:6px; cursor:pointer; font-size:13px; margin-top:6px; }
+  .btn-primary { background:#4a6660; color:#fff; }
+  .btn-ghost { background:#3a3744; color:#e6e2dc; }
+  #exportOut { width:100%; height:140px; background:#15141a; color:#8fd6a0; border:1px solid #3a3744;
+          border-radius:5px; font-size:10px; font-family:monospace; padding:6px; resize:vertical; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 部件库 -->
+  <div id="palette">
+    <h3>部件库 PARTS</h3>
+    <div id="fileLoad">
+      <input type="file" id="folder" webkitdirectory directory multiple>
+      <button id="loadBtn">① 加载资产文件夹</button>
+      <button id="autoBtn" style="display:none">② 自动摆入 SAG1(front)</button>
+    </div>
+    <div class="group" id="partGroups"></div>
+  </div>
+
+  <!-- 画布 -->
+  <div id="stageWrap">
+    <div id="stage">
+      <div id="origin" title="原点 = 骨盆中心 (0,0)"></div>
+    </div>
+  </div>
+
+  <!-- 属性 -->
+  <div id="props">
+    <h3>角色配置</h3>
+    <div class="field">
+      <label>角色 ID (role)</label>
+      <input type="text" id="roleId" value="SAG1" placeholder="如 SAG1">
+    </div>
+    <div class="field">
+      <label>派系 (faction)</label>
+      <input type="text" id="faction" value="SAG" placeholder="如 SAG / SCT / MUS">
+    </div>
+    <div class="field">
+      <label>当前方向</label>
+      <div class="row">
+        <input type="text" id="dir" value="front" placeholder="front/back/side">
+      </div>
+    </div>
+
+    <h3 style="margin-top:16px">选中部件</h3>
+    <div id="selProps">
+      <p style="font-size:12px;color:#7d7790">点画布上的部件进行编辑</p>
+    </div>
+
+    <h3 style="margin-top:16px">层级顺序 (顶部=最前)</h3>
+    <div class="orderList" id="orderList"></div>
+
+    <button class="btn btn-ghost" id="clearBtn">清空画布部件</button>
+    <button class="btn btn-primary" id="exportBtn">导出 RIG JSON</button>
+    <textarea id="exportOut" style="margin-top:8px" placeholder="导出的 JSON 显示在这里"></textarea>
+  </div>
+</div>
+<div class="hint">拖拽部件摆放 · 点部件设 pivot(关节点) · 滚轮或 [ ] 旋转选中部件 · 拖动橙色原点设骨盆</div>
+
+<script>
+// ================= 状态 =================
+const ORIGIN_DEFAULT = { x:1200, y:1400 };
+let origin = { ...ORIGIN_DEFAULT };
+let parts = [];          // {id,name,relPath,file,srcDir,w,h,x,y,pivot:[px,py],z,baseRot,flipX,role,el,img}
+let images = {};         // relPath -> dataURL
+let selId = null;
+let idSeq = 1;
+
+const stage = document.getElementById('stage');
+const originEl = document.getElementById('origin');
+const propsSel = document.getElementById('selProps');
+const orderList = document.getElementById('orderList');
+
+// ================= 加载文件夹 =================
+document.getElementById('loadBtn').addEventListener('click', () => {
+  document.getElementById('folder').click();
+});
+document.getElementById('folder').addEventListener('change', (e) => {
+  const files = [...e.target.files].filter(f => f.name.toLowerCase().endsWith('.png'));
+  let done = 0;
+  files.forEach(f => {
+    const rel = f.webkitRelativePath;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      images[rel] = ev.target.result;
+      done++;
+      if (done === files.length) renderPalette();
+    };
+    reader.readAsDataURL(f);
+  });
+  document.getElementById('autoBtn').style.display = 'block';
+});
+
+// ③ 自动摆入 SAG1 front 的已知部件（粗略堆叠，用户再拖对齐）
+document.getElementById('autoBtn').addEventListener('click', () => {
+  // 找出 SAG1 front 相关文件
+  const find = kw => Object.keys(images).find(r => r.toLowerCase().includes(kw));
+  const body = find('front_body');
+  const upArm = Object.keys(images).find(r => /sag_arm\/upper_arm/i.test(r));
+  const loArm = Object.keys(images).find(r => /sag_arm\/lower_arm/i.test(r));
+  const bag = find('dec_bag');
+  const book = find('dec_book');
+  const queue = [body, upArm, loArm, bag, book].filter(Boolean);
+  let off = 0;
+  queue.forEach(rel => {
+    // 粗略错开，避免完全重叠看不出来
+    addPart(rel, origin.x - 120 + off*30, origin.y - 160 + off*24);
+    off++;
+  });
+  // 预填角色信息
+  document.getElementById('roleId').value = 'SAG1';
+  document.getElementById('faction').value = 'SAG';
+  document.getElementById('dir').value = 'front';
+});
+
+function renderPalette(){
+  const groups = {};
+  for (const rel in images){
+    const seg = rel.split('/');
+    const grp = seg.length > 1 ? seg.slice(0,-1).join('/') : '根';
+    (groups[grp] = groups[grp] || []).push(rel);
+  }
+  const wrap = document.getElementById('partGroups');
+  wrap.innerHTML = '';
+  for (const grp in groups){
+    const t = document.createElement('div');
+    t.className = 'group-title'; t.textContent = grp;
+    wrap.appendChild(t);
+    groups[grp].forEach(rel => {
+      const d = document.createElement('div');
+      d.className = 'thumb';
+      d.draggable = true;
+      d.innerHTML = `<img src="${images[rel]}"><span>${rel.split('/').pop()}</span>`;
+      d.addEventListener('dragstart', ev => ev.dataTransfer.setData('rel', rel));
+      // 双击直接添加到画布
+      d.addEventListener('dblclick', () => addPart(rel));
+      wrap.appendChild(d);
+    });
+  }
+}
+
+// ================= 拖入画布 =================
+stage.addEventListener('dragover', e => e.preventDefault());
+stage.addEventListener('drop', e => {
+  e.preventDefault();
+  const rel = e.dataTransfer.getData('rel');
+  if (!rel) return;
+  const rect = stage.getBoundingClientRect();
+  const px = e.clientX - rect.left;   // 已含滚动偏移，不需再加 scrollLeft
+  const py = e.clientY - rect.top;
+  addPart(rel, px, py);
+});
+
+function addPart(rel, px, py){
+  const img = new Image();
+  img.onload = () => {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (px == null) { px = origin.x - w/2; py = origin.y - h/2; }
+    const part = {
+      id: idSeq++,
+      name: rel.split('/').pop().replace('.png',''),
+      relPath: rel,
+      file: rel.split('/').pop(),
+      srcDir: rel.split('/').slice(0,-1).join('/'),
+      w, h,
+      x: Math.round(px - origin.x),
+      y: Math.round(py - origin.y),
+      pivot: [0.5, 0.1],
+      z: parts.length + 1,
+      baseRot: 0,
+      flipX: false,
+      role: 'part'
+    };
+    // 推断 role
+    const nm = part.name.toLowerCase();
+    if (nm.includes('body')) part.role = 'torso';
+    else if (nm.includes('arm')) part.role = nm.includes('lower') ? 'forearm' : 'arm';
+    else if (nm.includes('leg')) part.role = 'leg';
+    else if (nm.includes('head')) part.role = 'head';
+    else if (nm.includes('bag')||nm.includes('book')||nm.includes('dec')) part.role = 'prop';
+    parts.push(part);
+    renderPart(part);
+    selId = part.id; renderSel(); renderOrder();
+  };
+  img.src = images[rel];
+}
+
+function renderPart(p){
+  let el = p.el;
+  if (!el){
+    el = document.createElement('div');
+    el.className = 'part';
+    el.dataset.id = p.id;
+    const im = document.createElement('img');
+    im.src = images[p.relPath];
+    el.appendChild(im);
+    const dot = document.createElement('div');
+    dot.className = 'pivotDot';
+    el.appendChild(dot);
+    stage.appendChild(el);
+    p.el = el; p.img = im;
+  }
+  applyPartTransform(p);
+}
+
+function applyPartTransform(p){
+  const el = p.el;
+  el.style.left = (origin.x + p.x) + 'px';
+  el.style.top  = (origin.y + p.y) + 'px';
+  el.style.width = p.w + 'px';
+  el.style.height = p.h + 'px';
+  el.style.zIndex = p.z;
+  const sx = p.flipX ? -1 : 1;
+  el.style.transform = `rotate(${p.baseRot}deg) scaleX(${sx})`;
+  el.style.transformOrigin = `${p.pivot[0]*100}% ${p.pivot[1]*100}%`;
+  const dot = el.querySelector('.pivotDot');
+  dot.style.left = (p.pivot[0]*p.w) + 'px';
+  dot.style.top  = (p.pivot[1]*p.h) + 'px';
+  el.classList.toggle('sel', p.id === selId);
+}
+
+// ================= 交互：拖拽 / 点选pivot / 旋转 =================
+let drag = null;
+stage.addEventListener('mousedown', e => {
+  const partEl = e.target.closest('.part');
+  if (partEl && partEl !== originEl){
+    const id = +partEl.dataset.id;
+    selId = id; renderSel(); renderOrder();
+    const p = parts.find(x => x.id === id);
+    drag = { p, startX:e.clientX, startY:e.clientY, ox:p.x, oy:p.y, moved:false };
+    e.preventDefault();
+  }
+});
+window.addEventListener('mousemove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.startX;
+  const dy = e.clientY - drag.startY;
+  if (Math.abs(dx)+Math.abs(dy) > 2) drag.moved = true;
+  drag.p.x = Math.round(drag.ox + dx);
+  drag.p.y = Math.round(drag.oy + dy);
+  applyPartTransform(drag.p);
+});
+window.addEventListener('mouseup', e => {
+  if (drag && !drag.moved){
+    // 点击 = 设 pivot
+    const p = drag.p;
+    const rect = p.el.getBoundingClientRect();
+    let cx = e.clientX - rect.left;
+    let cy = e.clientY - rect.top;
+    // 考虑 scaleX(-1) 时 x 翻转
+    if (p.flipX) cx = p.w - cx;
+    p.pivot = [
+      Math.max(0, Math.min(1, cx / p.w)),
+      Math.max(0, Math.min(1, cy / p.h))
+    ];
+    applyPartTransform(p);
+  }
+  drag = null;
+});
+
+// 滚轮旋转
+stage.addEventListener('wheel', e => {
+  if (selId == null) return;
+  const p = parts.find(x => x.id === selId);
+  if (!p) return;
+  e.preventDefault();
+  p.baseRot += e.deltaY > 0 ? 3 : -3;
+  applyPartTransform(p);
+  renderSel();
+}, { passive:false });
+
+// 键盘旋转 / 镜像
+window.addEventListener('keydown', e => {
+  if (selId == null) return;
+  const p = parts.find(x => x.id === selId);
+  if (!p) return;
+  if (e.key === '[') { p.baseRot -= 3; applyPartTransform(p); renderSel(); }
+  if (e.key === ']') { p.baseRot += 3; applyPartTransform(p); renderSel(); }
+  if (e.key === 'f' || e.key === 'F') { p.flipX = !p.flipX; applyPartTransform(p); renderSel(); }
+});
+
+// 原点拖动
+(function(){
+  let o = null;
+  originEl.addEventListener('mousedown', e => {
+    o = { sx:e.clientX, sy:e.clientY, ox:origin.x, oy:origin.y };
+    e.stopPropagation(); e.preventDefault();
+  });
+  window.addEventListener('mousemove', e => {
+    if (!o) return;
+    origin.x = o.ox + (e.clientX - o.sx);
+    origin.y = o.oy + (e.clientY - o.sy);
+    originEl.style.left = origin.x + 'px';
+    originEl.style.top  = origin.y + 'px';
+    parts.forEach(applyPartTransform);
+  });
+  window.addEventListener('mouseup', () => o = null);
+})();
+
+// ================= 属性面板 =================
+function renderSel(){
+  const p = parts.find(x => x.id === selId);
+  if (!p){ propsSel.innerHTML = '<p style="font-size:12px;color:#7d7790">点画布上的部件进行编辑</p>'; return; }
+  propsSel.innerHTML = `
+    <div class="field"><label>部件名 name</label><input type="text" id="f_name" value="${p.name}"></div>
+    <div class="field"><label>role</label><input type="text" id="f_role" value="${p.role}"></div>
+    <div class="field"><label>x / y (相对原点)</label>
+      <div class="row"><input type="number" id="f_x" value="${p.x}"><input type="number" id="f_y" value="${p.y}"></div></div>
+    <div class="field"><label>w / h</label>
+      <div class="row"><input type="number" id="f_w" value="${p.w}"><input type="number" id="f_h" value="${p.h}"></div></div>
+    <div class="field"><label>pivot [px, py]</label>
+      <div class="row"><input type="number" step="0.01" id="f_px" value="${p.pivot[0].toFixed(3)}"><input type="number" step="0.01" id="f_py" value="${p.pivot[1].toFixed(3)}"></div></div>
+    <div class="field"><label>baseRot (度)</label><input type="number" id="f_rot" value="${p.baseRot}"></div>
+    <div class="field"><label>z (层级, 越大越前)</label><input type="number" id="f_z" value="${p.z}"></div>
+    <div class="field"><label class="chk"><input type="checkbox" id="f_flip" ${p.flipX?'checked':''}> 水平镜像 flipX</label></div>
+    <div class="field" style="font-size:11px;color:#7d7790">srcDir: ${p.srcDir}<br>file: ${p.file}</div>
+  `;
+  const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('input', fn); };
+  bind('f_name', e => p.name = e.target.value);
+  bind('f_role', e => p.role = e.target.value);
+  bind('f_x', e => { p.x = +e.target.value; applyPartTransform(p); });
+  bind('f_y', e => { p.y = +e.target.value; applyPartTransform(p); });
+  bind('f_w', e => { p.w = +e.target.value; applyPartTransform(p); });
+  bind('f_h', e => { p.h = +e.target.value; applyPartTransform(p); });
+  bind('f_px', e => { p.pivot[0] = +e.target.value; applyPartTransform(p); });
+  bind('f_py', e => { p.pivot[1] = +e.target.value; applyPartTransform(p); });
+  bind('f_rot', e => { p.baseRot = +e.target.value; applyPartTransform(p); });
+  bind('f_z', e => { p.z = +e.target.value; applyPartTransform(p); renderOrder(); });
+  bind('f_flip', e => { p.flipX = e.target.checked; applyPartTransform(p); });
+}
+
+function renderOrder(){
+  orderList.innerHTML = '';
+  [...parts].sort((a,b)=>b.z-a.z).forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'orderItem' + (p.id===selId?' active':'');
+    d.innerHTML = `<button data-dir="up">▲</button><button data-dir="down">▼</button>
+                   <span class="nm">${p.name}</span><span style="color:#7d7790">z${p.z}</span>`;
+    d.querySelector('[data-dir=up]').onclick = () => { p.z++; parts.forEach(applyPartTransform); renderOrder(); renderSel(); };
+    d.querySelector('[data-dir=down]').onclick = () => { p.z--; parts.forEach(applyPartTransform); renderOrder(); renderSel(); };
+    d.querySelector('.nm').onclick = () => { selId = p.id; renderSel(); renderOrder(); };
+    orderList.appendChild(d);
+  });
+}
+
+// ================= 导出 =================
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const role = document.getElementById('roleId').value || 'SAG1';
+  const faction = document.getElementById('faction').value || 'SAG';
+  const dir = document.getElementById('dir').value || 'front';
+  const sorted = [...parts].sort((a,b)=>a.z-b.z);
+  // 同名去重：自动加后缀，保证 parts 键唯一、order 无重复
+  const used = {};
+  const order = [];
+  const pj = {};
+  sorted.forEach(p => {
+    let nm = p.name;
+    while (used[nm]) nm = nm + '_' + (used[p.name] + 1);
+    used[p.name] = (used[p.name] || 0) + 1;
+    used[nm] = true;
+    order.push(nm);
+    const o = { file:p.file, srcDir:p.srcDir, w:p.w, h:p.h, x:p.x, y:p.y,
+                pivot:[+p.pivot[0].toFixed(3), +p.pivot[1].toFixed(3)], z:p.z, role:p.role };
+    if (p.baseRot) o.baseRot = p.baseRot;
+    if (p.flipX) o.flipX = true;
+    pj[nm] = o;
+  });
+  const out = {
+    role, faction,
+    [dir]: { baseScale: 1.0, order, parts: pj }
+  };
+  document.getElementById('exportOut').value = JSON.stringify(out, null, 2);
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  parts.forEach(p => p.el && p.el.remove());
+  parts = []; selId = null; renderSel(); renderOrder();
+});
+
+// 初始化原点位置
+originEl.style.left = origin.x + 'px';
+originEl.style.top = origin.y + 'px';
+</script>
+</body>
+</html>

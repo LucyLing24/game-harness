@@ -1,0 +1,18 @@
+id: coder
+name: 写代码
+provider: kimi
+model: kimi-k2.6
+contextWindow: 32
+maxToolIters: 24
+tools:
+  - fs_read
+  - fs_write
+  - fs_edit
+  - fs_search
+  - bash_exec
+judgeMode:
+  # Correctness matters more than style — sample 3 verdicts, require
+  # 3-out-of-3 agreement (threshold 0.75 with 3 samples ≈ unanimous).
+  repeats: 3
+  threshold: 0.75
+  reviewOnAmbiguous: true

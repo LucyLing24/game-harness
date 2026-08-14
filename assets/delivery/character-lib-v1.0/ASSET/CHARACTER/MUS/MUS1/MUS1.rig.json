@@ -1,0 +1,208 @@
+{
+  "role": "MUS1",
+  "faction": "MUS",
+  "front": {
+    "baseScale": 1,
+    "order": [
+      "upper_arm_R",
+      "lower_arm_R",
+      "MUS1_front_body",
+      "upper_arm_L",
+      "lower_arm_L",
+      "MUS1_dec"
+    ],
+    "parts": {
+      "upper_arm_R": {
+        "file": "upper_arm.png",
+        "srcDir": "MUS/ARMS",
+        "w": 52,
+        "h": 141,
+        "x": -56,
+        "y": -252,
+        "pivot": [
+          0.32,
+          0.033
+        ],
+        "z": 8,
+        "role": "armR",
+        "flipX": true
+      },
+      "lower_arm_R": {
+        "file": "lower_arm.png",
+        "srcDir": "MUS/ARMS",
+        "w": 131,
+        "h": 100,
+        "x": -48,
+        "y": -150,
+        "pivot": [
+          0.086,
+          0.238
+        ],
+        "z": 8,
+        "role": "forearmR",
+        "parent": "upper_arm_R",
+        "flipX": true
+      },
+      "MUS1_front_body": {
+        "file": "MUS1_front_body.png",
+        "srcDir": "MUS/MUS1",
+        "w": 317,
+        "h": 725,
+        "x": -152.477,
+        "y": -487.2,
+        "pivot": [
+          0.481,
+          0.672
+        ],
+        "z": 6,
+        "role": "torso"
+      },
+      "MUS1_dec": {
+        "file": "MUS1_DEC.png",
+        "srcDir": "MUS/MUS1",
+        "w": 168,
+        "h": 168,
+        "x": -47.55,
+        "y": -326.25,
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "z": 7,
+        "role": "prop",
+        "parent": "lower_arm_L"
+      },
+      "upper_arm_L": {
+        "file": "upper_arm.png",
+        "srcDir": "MUS/ARMS",
+        "w": 52,
+        "h": 141,
+        "x": 4,
+        "y": -252,
+        "pivot": [
+          0.68,
+          0.033
+        ],
+        "z": 8,
+        "role": "armL"
+      },
+      "lower_arm_L": {
+        "file": "lower_arm.png",
+        "srcDir": "MUS/ARMS",
+        "w": 131,
+        "h": 100,
+        "x": -97,
+        "y": -150,
+        "pivot": [
+          0.914,
+          0.238
+        ],
+        "z": 8,
+        "role": "forearmL",
+        "parent": "upper_arm_L"
+      }
+    }
+  },
+  "back": {
+    "baseScale": 1,
+    "order": [
+      "upper_arm_R",
+      "lower_arm_R",
+      "MUS1_back_body",
+      "upper_arm_L",
+      "lower_arm_L",
+      "MUS1_dec"
+    ],
+    "parts": {
+      "MUS1_dec": {
+        "file": "MUS1_DEC.png",
+        "srcDir": "MUS/MUS1",
+        "w": 168,
+        "h": 168,
+        "x": -47.55,
+        "y": -326.25,
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "z": 7,
+        "role": "prop",
+        "parent": "lower_arm_L"
+      },
+      "upper_arm_R": {
+        "file": "upper_arm.png",
+        "srcDir": "MUS/ARMS",
+        "w": 52,
+        "h": 141,
+        "x": -56,
+        "y": -252,
+        "pivot": [
+          0.32,
+          0.033
+        ],
+        "z": 8,
+        "role": "armR",
+        "flipX": true
+      },
+      "lower_arm_R": {
+        "file": "lower_arm.png",
+        "srcDir": "MUS/ARMS",
+        "w": 131,
+        "h": 100,
+        "x": -48,
+        "y": -150,
+        "pivot": [
+          0.086,
+          0.238
+        ],
+        "z": 8,
+        "role": "forearmR",
+        "parent": "upper_arm_R",
+        "flipX": true
+      },
+      "MUS1_back_body": {
+        "file": "MUS1_back_body.png",
+        "srcDir": "MUS/MUS1",
+        "w": 425,
+        "h": 887,
+        "x": -204.425,
+        "y": -596.064,
+        "pivot": [
+          0.481,
+          0.672
+        ],
+        "z": 6,
+        "role": "torso"
+      },
+      "upper_arm_L": {
+        "file": "upper_arm.png",
+        "srcDir": "MUS/ARMS",
+        "w": 52,
+        "h": 141,
+        "x": 4,
+        "y": -252,
+        "pivot": [
+          0.68,
+          0.033
+        ],
+        "z": 8,
+        "role": "armL"
+      },
+      "lower_arm_L": {
+        "file": "lower_arm.png",
+        "srcDir": "MUS/ARMS",
+        "w": 131,
+        "h": 100,
+        "x": -97,
+        "y": -150,
+        "pivot": [
+          0.914,
+          0.238
+        ],
+        "z": 8,
+        "role": "forearmL",
+        "parent": "upper_arm_L"
+      }
+    }
+  }
+}

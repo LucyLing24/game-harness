@@ -1,0 +1,36 @@
+{
+  "name": "@game-harness/desktop",
+  "version": "0.0.1",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "build:main": "tsc -p tsconfig.json",
+    "dev": "pnpm build:main && cross-env GH_DEV=1 electron .",
+    "build": "pnpm build:main",
+    "package": "pnpm build && electron-builder",
+    "lint": "echo skip"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "cross-env": "^7.0.3",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.0",
+    "typescript": "^5.6.0"
+  },
+  "build": {
+    "appId": "com.lucyling.gameharness",
+    "productName": "Game Harness",
+    "files": [
+      "dist/**/*",
+      "../web/dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "../../scripts", "to": "scripts" }
+    ],
+    "mac": { "target": ["dmg"], "category": "public.app-category.developer-tools" },
+    "win": { "target": ["nsis"] },
+    "linux": { "target": ["AppImage"] }
+  }
+}

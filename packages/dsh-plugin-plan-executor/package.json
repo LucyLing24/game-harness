@@ -1,0 +1,28 @@
+{
+  "name": "@game-harness/dsh-plugin-plan-executor",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Walks the abstract DAG emitted by plan-router. For each ready step, calls the injected subagent runner + judge, decides retry / review / continue, and emits step/updated + judge/verdict + worker/status events.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./executor": "./src/executor.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@game-harness/shared": "workspace:*",
+    "@game-harness/dsh-plugin-persona-registry": "workspace:*",
+    "@game-harness/dsh-plugin-judge-external": "workspace:*"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1"
+  }
+}

@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: judge-agent-benchmark
+Version: 0.2.1
+Summary: Standalone Judge Agent and joint-vs-modular benchmark
+Requires-Python: >=3.11
+Requires-Dist: openai<3,>=1.60
+Requires-Dist: pydantic<3,>=2.8
+Requires-Dist: python-dotenv<2,>=1.0
+Provides-Extra: dev
+Requires-Dist: pytest<9,>=8.0; extra == "dev"
+Provides-Extra: report
+Requires-Dist: matplotlib<4,>=3.9; extra == "report"
+Requires-Dist: pillow<12,>=11; extra == "report"
+Requires-Dist: python-docx<2,>=1.1; extra == "report"

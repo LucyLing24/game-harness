@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "request_id": "request-demo-001",
+  "status": "succeeded",
+  "received_at": "2026-07-25T08:00:00Z",
+  "completed_at": "2026-07-25T08:00:12Z",
+  "metadata": {
+    "caller": "openclaw",
+    "environment": "development"
+  },
+  "result": {
+    "schema_version": "1.0",
+    "evaluation_id": "judge-demo-evaluation-001",
+    "evaluated_at": "2026-07-25T08:00:12Z",
+    "input_fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+    "run_id": "run-demo-001",
+    "step_id": "search-papers-01",
+    "mode": "joint",
+    "progress_score": 1.0,
+    "progress_criteria": [
+      {
+        "criterion_id": "search_executed",
+        "satisfied": true,
+        "evidence": ["observation.status=success"]
+      },
+      {
+        "criterion_id": "three_relevant",
+        "satisfied": true,
+        "evidence": ["observation.results contains three relevant papers"]
+      },
+      {
+        "criterion_id": "traceable_metadata",
+        "satisfied": true,
+        "evidence": ["every result contains title and url"]
+      }
+    ],
+    "alignment_level": 3,
+    "alignment_score": 1.0,
+    "validity_checks": {
+      "schema": 1,
+      "precondition": 1,
+      "execution": 1,
+      "observation": 1
+    },
+    "validity_score": 1,
+    "review_required": false,
+    "warning_required": false,
+    "agreement": 1.0,
+    "evidence_coverage": 1.0,
+    "confidence": 1.0,
+    "confidence_review_recommended": false,
+    "reason_code": "NONE",
+    "verdict": "PASS",
+    "next_action": "CONTINUE",
+    "directive": {
+      "action": "CONTINUE",
+      "advance_plan": true,
+      "requires_human_review": false,
+      "target_step_id": null,
+      "instruction": "Advance to the next planned step."
+    },
+    "evidence": [
+      "observation.status=success",
+      "observation.results contains three titled and linked papers"
+    ],
+    "raw_runs": [],
+    "stats": {
+      "duration_seconds": 12.0,
+      "model_calls": 3,
+      "request_attempts": 3,
+      "input_tokens": 1800,
+      "output_tokens": 900
+    }
+  },
+  "error": null
+}

@@ -1,0 +1,12 @@
+id: designer
+name: 设计
+provider: kimi
+model: kimi-k2.6
+contextWindow: 20
+maxToolIters: 12
+tools:
+  - fs_read
+  - fs_write
+judgeMode:
+  repeats: 1
+  threshold: 0.5
