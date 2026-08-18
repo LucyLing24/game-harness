@@ -1,0 +1,11 @@
+id: judge
+name: 评判
+provider: kimi
+model: kimi-k2.6
+contextWindow: 24
+maxToolIters: 8
+tools:
+  - fs_read
+judgeMode:
+  repeats: 3
+  threshold: 0.66

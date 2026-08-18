@@ -125,5 +125,8 @@ export function buildEnv(
   const env: NodeJS.ProcessEnv = { ...process.env, ...(extra ?? {}) };
   if (!env.JUDGE_API_KEY && env.KIMI_API_KEY) env.JUDGE_API_KEY = env.KIMI_API_KEY;
   if (!env.JUDGE_BASE_URL && env.KIMI_BASE_URL) env.JUDGE_BASE_URL = env.KIMI_BASE_URL;
+  // Fallback JUDGE_MODEL to match the agent-default-model config (kimi-k2.6)
+  // so judge uses the same model as the agents it evaluates
+  if (!env.JUDGE_MODEL && env.KIMI_API_KEY) env.JUDGE_MODEL = 'kimi-k2.6';
   return env;
 }
